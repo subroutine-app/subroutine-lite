@@ -1,0 +1,28 @@
+name: Workflow or feature suggestion
+description: Describe a workflow that is hard to do in Subroutine.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A description of the workflow and the point where it gets hard gives more context than a requested control or screen alone. **This issue is public**, so use invented examples rather than your real tasks.
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do?
+      description: The situation and goal, in your own words.
+      placeholder: e.g. When an appointment runs long, I want the rest of my afternoon to still be realistic.
+    validations:
+      required: true
+  - type: textarea
+    id: difficulty
+    attributes:
+      label: Where does it become difficult?
+      description: What do you have to do manually, decide repeatedly or keep in your head today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Ideas (optional)
+      description: If you have a solution in mind, describe it here. It's fine to leave this blank.
