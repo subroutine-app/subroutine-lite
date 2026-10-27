@@ -1,11 +1,11 @@
-# Subroutine
+# Subroutine Lite
 
 [![CI](https://github.com/subroutine-app/subroutine-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/subroutine-app/subroutine-lite/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-orange)](https://subroutineapp.com/project/)
 [![Subroutine](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/subroutine-app/subroutine-lite/main/assets/badge/lite.json)](https://subroutineapp.com)
 
-Subroutine is a desktop planner for people who find the *management* part of
+Subroutine Lite is a desktop planner for people who find the *management* part of
 task management exhausting, especially autistic and ADHD people dealing with
 decision fatigue and executive dysfunction. It puts flexible actions and fixed
 events on one Timeline. It schedules the actions you choose to queue around
@@ -16,8 +16,9 @@ It works only from the times and constraints you give it. It does not track
 your mood, predict your energy or guess your intentions. Focus mode narrows the
 view to what you have queued. It does not claim to know what is best for you.
 
-> This repository is the source of **Subroutine**. The `-lite` in its name is
-> historical. It is not a separate edition, tier or fork.
+> **Subroutine Lite** is the public, non-AI edition, with a cream-on-brick icon.
+> **Subroutine** is a separate private downstream edition with AI integrations
+> and a brick-on-cream icon. Its features, data and deployment are separate.
 
 ## Status
 

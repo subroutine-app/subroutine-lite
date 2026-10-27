@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 RESOURCES = Path(__file__).resolve().parents[1] / "crates/desktop/resources"
-SOURCE = RESOURCES / "branding/subroutine_logo_cream_on_charcoal.svg"
+SOURCE = RESOURCES / "branding/cream_on_brick.svg"
 APP_ID = "com.subroutine.SubroutineLite"
 LINUX_SIZES = (16, 24, 32, 48, 64, 128, 256, 512, 1024)
 WINDOWS_SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
@@ -37,8 +37,6 @@ def icns(images, directory):
     iconset.mkdir()
     for size in (16, 32, 128, 256, 512):
         for scale, suffix in ((1, ""), (2, "@2x")):
-            if size in (16, 32) and scale == 1:
-                continue
             (iconset / f"icon_{size}x{size}{suffix}.png").write_bytes(
                 images[size * scale]
             )
