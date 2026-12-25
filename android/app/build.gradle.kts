@@ -187,7 +187,7 @@ val buildParserHost = tasks.register<Exec>("buildParserHost") {
     outputs.file(parserHostOutput.file(System.mapLibraryName("subroutine_parser_jni")))
     workingDir(nativeParser)
     if (gradle.startParameter.isOffline) environment("CARGO_NET_OFFLINE", "true")
-    commandLine("cargo", "build", "--locked", "--target-dir", nativeParser.dir("target").asFile.absolutePath)
+    commandLine("nu", nativeParser.file("build.nu").asFile.absolutePath, "--host")
 }
 tasks.withType<Test>().configureEach {
     dependsOn(buildParserHost)

@@ -13,7 +13,8 @@ fn real_jvm_round_trips_the_native_contract() {
         PathBuf::from(std::env::var_os("JAVA_HOME").expect("JAVA_HOME must name a JDK"));
     let library = std::env::var_os("SUBROUTINE_PARSER_JNI_LIBRARY")
         .expect("host JNI library path is required");
-    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/jvm/NativeItemParser.java");
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/jvm/com/example/subroutine_simple/ui/creator/NativeItemParser.java");
     let mut child = Command::new(java_home.join("bin/java"))
         .arg("-Xcheck:jni")
         .arg("-Dfile.encoding=UTF-8")

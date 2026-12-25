@@ -31,7 +31,16 @@ def install-linux [feature_args: list<string>] {
     rm --recursive --force $staging
 }
 
-def build-cli [] {
+def build-cli [local: bool] {
+    # With fermi-build on PATH, compile on fermi. script/bundle-mac does the same for the app.
+    if not $local and $nu.os-info.name == 'macos' and $nu.os-info.arch == 'aarch64' and (which fermi-build | is-not-empty) {
+        let target = 'aarch64-apple-darwin'
+        let executable = ('target/release/subroutine' | path expand)
+        let env_args = if $env.CARGO_NET_OFFLINE? == 'true' { [--env CARGO_NET_OFFLINE=true] } else { [] }
+        checked fermi-build --mac ...$env_args --get $'($target)/release/subroutine=($executable)' -- cargo zigbuild --release --locked --package cli --bin subroutine --target $target
+        checked $executable --version
+        return $executable
+    }
     checked cargo build --release --package cli --bin subroutine
     let metadata = (^cargo metadata --format-version 1 --no-deps | complete)
     if $metadata.exit_code != 0 {
@@ -61,15 +70,16 @@ def install-cli [executable: path] {
 def main [
     --offline
     --features: string = ""
+    --local # Compile here even if fermi-build is available
 ] {
     cd $env.FILE_PWD
     if $offline {
         $env.CARGO_NET_OFFLINE = 'true'
     }
     let feature_args = if ($features | is-empty) { [] } else { ['--features' $features] }
-    let cli = (build-cli)
+    let cli = (build-cli $local)
     match $nu.os-info.name {
-        'macos' => { checked sh script/bundle-mac --release --install ...$feature_args }
+        'macos' => { checked sh script/bundle-mac --release --install ...(if $local { [--local] } else { [] }) ...$feature_args }
         'linux' => { install-linux $feature_args }
         'windows' => {
             let feature_args = if ($features | is-empty) { [] } else { ['-Features' $features] }

@@ -122,8 +122,6 @@ def main [
     $manifest | to toml | save --force ($source | path join Cargo.toml)
 
     # Build the snapshot, not a working tree that can change while Cargo runs.
-    $env.CARGO_TARGET_DIR = ($env.CARGO_TARGET_DIR? | default ($env.FILE_PWD | path join target fermi-build) | path expand)
-    if $nu.os-info.name == 'macos' { ulimit --file-descriptor-count 8192 }
     cd $source
     checked cargo update --workspace --offline
     let changed_packages = (locked-packages Cargo.lock | where {|package| $package not-in $packages })
@@ -131,13 +129,17 @@ def main [
         error make {msg: 'Isolating the server changed dependency versions or checksums. No build was deployed.'}
     }
     let files = (source-files $source)
-    checked cargo test --locked -p server -p core -p subroutine-auth --features subroutine-auth/server
-    checked cargo zigbuild --locked --release -p server --bin subroutine-lite-server --target $TARGET
+    let binary = ($bundle | path join subroutine-lite-server)
+    let env_args = if $offline { [--env CARGO_NET_OFFLINE=true] } else { [] }
+    let build_args = [--all-files --name subroutine-lite-server ...$env_args]
+    let rustc = with-env {FERMI_BUILD_HOST: $host} {
+        checked fermi-build ...$build_args -- cargo test --locked -p server -p core -p subroutine-auth --features subroutine-auth/server
+        checked fermi-build ...$build_args --get $'($TARGET)/release/subroutine-lite-server=($binary)' -- cargo build --locked --release -p server --bin subroutine-lite-server --target $TARGET
+        checked fermi-build ...$build_args -- rustc --version | str trim
+    }
     if (source-files $source) != $files {
         error make {msg: 'Build inputs changed while Cargo ran. No build was deployed.'}
     }
-    let binary = ($bundle | path join subroutine-lite-server)
-    cp ($env.CARGO_TARGET_DIR | path join $TARGET release subroutine-lite-server) $binary
     let archive = ($bundle | path join source.tar)
     with-env {COPYFILE_DISABLE: '1'} {
         checked tar --format=ustar -cf $archive -C $source .
@@ -151,10 +153,9 @@ def main [
         migration_sha256: $initial.sha256,
         migration_checksum_sha384: $initial.checksum_sha384,
         migrations: $migration_files,
-        build_command: $'cargo zigbuild --locked --release -p server --bin subroutine-lite-server --target ($TARGET)',
+        build_command: $'cargo build --locked --release -p server --bin subroutine-lite-server --target ($TARGET)',
         validation_command: 'cargo test --locked -p server -p core -p subroutine-auth --features subroutine-auth/server',
-        rustc: (checked rustc --version | str trim),
-        zig: (checked zig version | str trim),
+        rustc: $rustc,
         source_kind: $source_kind,
         git_commit: $commit,
         scope: 'Lite API only; source snapshot, isolated workspace, original registry versions retained; no migrations or identity changes',
